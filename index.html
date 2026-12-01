@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLAYTOWIN gourmet arena</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Kanit, Montserrat, Plus Jakarta Sans & Alex Brush -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Kanit:ital,wght@0,700;0,800;1,800;1,900&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            arenaOrange: '#E5711D',
+            arenaOrangeHover: '#F07F29',
+            arenaNavy: '#101A26',
+            arenaNavyHover: '#1C2C40',
+            arenaCream: '#FAF1E6',
+            arenaCardHover: '#FFFDF9',
+            badgeP: '#224B8E',
+            badgeV: '#389B6C',
+            badgeE: '#E5711D',
+          },
+          fontFamily: {
+            display: ['Kanit', 'Montserrat', 'sans-serif'],
+            heading: ['Montserrat', 'sans-serif'],
+            body: ['Plus Jakarta Sans', 'Montserrat', 'sans-serif'],
+            script: ['Alex Brush', 'cursive'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Configurações base e suavização de fonte */
+    body {
+      background-color: #FAF1E6;
+      color: #101A26;
+      font-family: 'Plus Jakarta Sans', 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animação de entrada (Scroll Reveal) */
+    .reveal-box {
+      opacity: 0;
+      transform: translateY(24px) scale(0.985);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-box.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Animações das grandes caixas das estações */
+    .station-orange {
+      border: 1.75px solid #E5711D;
+      background-color: #FAF1E6;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.3s ease;
+    }
+
+    .station-orange:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 34px -10px rgba(229, 113, 29, 0.22);
+    }
+
+    .station-navy {
+      border: 1.75px solid #101A26;
+      background-color: #FAF1E6;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.3s ease;
+    }
+
+    .station-navy:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 34px -10px rgba(16, 26, 38, 0.18);
+    }
+
+    /* Destaque pulsante ao navegar para uma estação */
+    @keyframes pulseOrangeFocus {
+      0% { box-shadow: 0 0 0 0 rgba(229, 113, 29, 0.55); }
+      60% { box-shadow: 0 0 0 12px rgba(229, 113, 29, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(229, 113, 29, 0); }
+    }
+
+    @keyframes pulseNavyFocus {
+      0% { box-shadow: 0 0 0 0 rgba(16, 26, 38, 0.45); }
+      60% { box-shadow: 0 0 0 12px rgba(16, 26, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 26, 38, 0); }
+    }
+
+    .focus-pulse-orange {
+      animation: pulseOrangeFocus 1.25s ease-out 2;
+    }
+
+    .focus-pulse-navy {
+      animation: pulseNavyFocus 1.25s ease-out 2;
+    }
+
+    /* Efeito shine para cabeçalhos-pílula e botões interativos */
+    .btn-shine {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-shine::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -110%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.26) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-22deg);
+      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .btn-shine:hover::after {
+      left: 145%;
+    }
+
+    /* Micro-cards de pratos e bebidas */
+    .dish-card {
+      position: relative;
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.8rem;
+      margin: -0.25rem -0.45rem;
+      border-left: 3px solid transparent;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.26s ease,
+                  box-shadow 0.26s ease,
+                  border-color 0.26s ease,
+                  opacity 0.32s ease;
+    }
+
+    .station-orange .dish-card:hover {
+      transform: translateX(5px);
+      background-color: #FFFDF9;
+      border-left-color: #E5711D;
+      box-shadow: 0 8px 20px -8px rgba(229, 113, 29, 0.18);
+    }
+
+    .station-navy .dish-card:hover {
+      transform: translateX(5px);
+      background-color: #FFFDF9;
+      border-left-color: #101A26;
+      box-shadow: 0 8px 20px -8px rgba(16, 26, 38, 0.14);
+    }
+
+    /* Micro-animação dos badges P, V, E quando o prato recebe hover */
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.3rem;
+      height: 1.3rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      font-family: 'Montserrat', sans-serif;
+      color: #FFFFFF;
+      border-radius: 0.3rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.22s ease;
+    }
+
+    .dish-card:hover .badge-tag {
+      transform: scale(1.13) translateY(-1px);
+    }
+
+    .badge-tag:hover {
+      transform: scale(1.25) !important;
+    }
+
+    .badge-tag:active {
+      transform: scale(0.94) !important;
+    }
+
+    /* Estados de filtro dinâmico da LEGENDA (sem esconder nenhum conteúdo) */
+    body.filtering-active .dish-card.is-dimmed {
+      opacity: 0.32;
+    }
+
+    body.filtering-active .dish-card.is-dimmed:hover {
+      opacity: 0.78;
+    }
+
+    body.filtering-active .dish-card.is-highlighted-P {
+      background-color: #FFFDF9;
+      border-left-color: #224B8E;
+      box-shadow: 0 8px 22px -6px rgba(34, 75, 142, 0.28);
+      transform: translateX(4px);
+    }
+
+    body.filtering-active .dish-card.is-highlighted-V {
+      background-color: #FFFDF9;
+      border-left-color: #389B6C;
+      box-shadow: 0 8px 22px -6px rgba(56, 155, 108, 0.28);
+      transform: translateX(4px);
+    }
+
+    body.filtering-active .dish-card.is-highlighted-E {
+      background-color: #FFFDF9;
+      border-left-color: #E5711D;
+      box-shadow: 0 8px 22px -6px rgba(229, 113, 29, 0.3);
+      transform: translateX(4px);
+    }
+
+    /* Botões da Legenda */
+    .legend-btn {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.22s ease,
+                  box-shadow 0.22s ease,
+                  border-color 0.22s ease;
+      border: 1.5px solid transparent;
+    }
+
+    .legend-btn:hover {
+      transform: translateX(3px) translateY(-1px);
+      background-color: #FFFDF9;
+      box-shadow: 0 6px 14px -6px rgba(16, 26, 38, 0.14);
+    }
+
+    .legend-btn:active {
+      transform: scale(0.97);
+    }
+
+    .legend-btn.active-P {
+      background-color: #FFFDF9;
+      border-color: #224B8E;
+      box-shadow: 0 6px 16px -4px rgba(34, 75, 142, 0.28);
+    }
+
+    .legend-btn.active-V {
+      background-color: #FFFDF9;
+      border-color: #389B6C;
+      box-shadow: 0 6px 16px -4px rgba(56, 155, 108, 0.28);
+    }
+
+    .legend-btn.active-E {
+      background-color: #FFFDF9;
+      border-color: #E5711D;
+      box-shadow: 0 6px 16px -4px rgba(229, 113, 29, 0.32);
+    }
+
+    /* Rotação suave no asterisco no hover da caixa 5 */
+    .asterisk-icon {
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #estacao-5:hover .asterisk-icon {
+      transform: rotate(60deg) scale(1.08);
+    }
+
+    /* Efeito Ripple nos cliques */
+    .ripple-effect {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.55s linear;
+      background-color: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+
+    .legend-btn .ripple-effect {
+      background-color: rgba(229, 113, 29, 0.22);
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    /* Botão flutuante de voltar ao topo com efeito spring */
+    #backToTopBtn {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.82);
+      transition: opacity 0.35s ease,
+                  transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.25s ease;
+    }
+
+    #backToTopBtn.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    #backToTopBtn.show:hover {
+      transform: translateY(-4px) scale(1.07);
+    }
+
+    /* Conexão perfeita das caixas duplas no desktop (fiel ao cardápio original) */
+    @media (min-width: 1024px) {
+      .connected-left-orange {
+        position: relative;
+        z-index: 2;
+      }
+      .connected-right-orange {
+        margin-left: -28px;
+        padding-left: 48px !important;
+        z-index: 1;
+      }
+      .connected-left-navy {
+        position: relative;
+        z-index: 2;
+      }
+      .connected-right-navy {
+        margin-left: -28px;
+        padding-left: 48px !important;
+        z-index: 1;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-arenaOrange selection:text-white">
+
+  <!-- ========================================================= -->
+  <!-- A. CABEÇALHO (Fundo #E5711D laranja)                      -->
+  <!-- ========================================================= -->
+  <header id="topo" class="w-full bg-arenaOrange pt-8 pb-7 px-4 sm:px-8 shadow-md relative overflow-hidden">
+    <div class="max-w-4xl mx-auto flex flex-col items-center text-center">
+
+      <!-- Logo PLAYTOWIN gourmet arena em SVG oficial embutido -->
+      <div class="w-full max-w-[340px] sm:max-w-[430px] md:max-w-[480px] mb-4 transition-transform duration-500 hover:scale-[1.02]">
+        <svg id="Logo_Header" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 293.1 66.5" class="w-full h-auto drop-shadow-sm" role="img" aria-label="PLAYTOWIN gourmet arena">
+          <defs>
+            <style>
+              .hdr-cls-1 {
+                fill: #fff;
+              }
+              .hdr-cls-2 {
+                fill: none;
+              }
+              .hdr-cls-3 {
+                fill: #0f1927;
+              }
+              .hdr-cls-4 {
+                clip-path: url(#clippath-header);
+              }
+            </style>
+            <clipPath id="clippath-header">
+              <rect class="hdr-cls-2" width="293.1" height="61.78"/>
+            </clipPath>
+          </defs>
+          <g>
+            <g>
+              <g class="hdr-cls-4">
+                <path class="hdr-cls-1" d="M28.09,16.82h-1.19s-5.33,12.27-5.33,12.27h1.19s5.33-12.28,5.33-12.28h0ZM40.47,14l-8.01,18.42c-2.09,4.79-6.73,8.76-10.84,8.61h-5.24s-5.18,11.93-5.18,11.93H.01L20.86,4.86l16.19.12c4.29.03,5.56,4.09,3.42,9.02h0Z"/>
+                <polygon class="hdr-cls-1" points="42.03 41.21 52.09 41.23 46.94 53.03 25.69 53.03 46.57 5.04 57.76 5.12 42.03 41.21 42.03 41.21"/>
+                <path class="hdr-cls-1" d="M68.25,35.73l8.19-18.72h-1.54s-8.2,18.72-8.2,18.72h1.55ZM88.91,14.14l-17.04,38.89h-11.19l2.72-6.2h-1.55s-2.71,6.2-2.71,6.2h-11.19l17.19-39.37c2.08-4.77,6.7-8.64,10.83-8.54l9.88.07c4.29.03,5.21,4.06,3.06,8.95h0Z"/>
+                <path class="hdr-cls-1" d="M107.45,5.48l11.19.08-9.86,22.41c-2.05,4.68-6.19,8.53-10.27,8.86l-7.12,16.2h-11.19l7.09-16.16c-3.6-.35-4.58-4.09-2.61-8.58l10.04-22.9,11.19.08-8.97,20.42h1.55s8.96-20.41,8.96-20.41h0Z"/>
+                <polygon class="hdr-cls-1" points="119.06 5.56 142.03 5.72 136.88 17.4 130.99 17.37 115.29 52.97 104.1 52.97 119.8 17.31 113.91 17.28 119.06 5.56"/>
+                <path class="hdr-cls-1" d="M150.74,17.34h-1.54s-10.7,24.17-10.7,24.17h1.55S150.74,17.34,150.74,17.34ZM163.18,14.58l-13.22,29.85c-2.12,4.77-6.58,8.81-10.87,8.81h-9.88c-4.19.06-5.41-3.78-3.3-8.57l13.35-30.23c2.14-4.86,6.94-8.82,11.22-8.79l9.64.07c4.29.03,5.21,4.02,3.06,8.86h0Z"/>
+                <path class="hdr-cls-1" d="M195.29,6.1l11.19.08-17.19,38.57c-2.08,4.68-6.69,8.48-10.83,8.42h-6.43c-2.02,0-3.3-.87-3.84-2.35-1.84,1.48-3.89,2.35-5.92,2.35h-6.43c-4.19.06-5.41-3.77-3.32-8.47l17.18-38.78,11.19.08-15.76,35.49h1.55s15.76-35.48,15.76-35.48l11.31.08-15.76,35.43h1.55s15.75-35.42,15.75-35.42H195.29Z"/>
+                <polygon class="hdr-cls-1" points="188.52 53.04 209.4 6.2 220.59 6.28 199.7 53.04 188.52 53.04 188.52 53.04"/>
+                <path class="hdr-cls-1" d="M243.5,15.11l-17.01,37.93h-11.19l15.73-35.13h-1.55s-15.73,35.13-15.73,35.13h-11.19l17.16-38.4c2.09-4.67,6.73-8.51,10.84-8.35l9.88.07c4.28.03,5.2,3.97,3.06,8.75h0Z"/>
+                <path class="hdr-cls-1" d="M292.18,31.36q-1.06-1.32-2.12-2.66c-7.78-9.7-15.82-19.73-23.39-27.64L265.66,0l-1.12.95c-2.27,1.94-4.61,3.9-6.95,5.84l-.66.54.1.84c.38,3.2,1.02,6.23,1.65,9.15.92,4.33,1.8,8.42,1.85,12.99-7.51,7.57-18.21,16.07-25.93,21.93l-.85.64.29,1.02c.58,2.09,1.2,4.21,1.84,6.3l.49,1.63,1.58-.63c22.22-8.91,40.36-18.19,53.9-27.59l1.38-.95-1.05-1.3H292.18Z"/>
+              </g>
+              <path class="hdr-cls-3" d="M141.25,62.59q.51,0,.89-.22t.61-.61.22-.9-.35-.84-.99-.32-.89.22-.61.61-.22.9.36.85T141.25,62.59ZM140.79,64q-.73,0-1.32-.29-.59-.3-.94-.86-.35-.55-.35-1.33,0-.68.24-1.27.25-.58.7-1.02.44-.45,1.04-.69.6-.25,1.31-.25.66,0,1.18.24.53.24.82.78.29.54.21,1.44-.06.98-.42,1.71-.36.73-.99,1.14Q141.65,64,140.79,64ZM140.54,66.5q-.86,0-1.58-.19-.72-.2-1.24-.59l.82-1.23q.35.29.9.46.56.18,1.17.18.9,0,1.34-.39.45-.39.6-1.14l.21-1.08.39-1.38.27-1.5.25-1.27h1.63l-.98,4.93q-.34,1.7-1.29,2.45Q142.08,66.5,140.54,66.5Z"/>
+              <path class="hdr-cls-3" d="M148.91,62.97q.51,0,.9-.25t.61-.69.22-1.02-.35-.95-.99-.37-.9.25-.61.69-.23,1.02.36.96T148.91,62.97ZM148.81,64.37q-.9,0-1.57-.33-.67-.33-1.04-.92-.37-.6-.37-1.39,0-.99.46-1.77.46-.78,1.27-1.22.8-.45,1.84-.45.91,0,1.57.33.67.32,1.04.91.37.59.37,1.4,0,.98-.46,1.76-.46.79-1.26,1.23Q149.86,64.37,148.81,64.37Z"/>
+              <path class="hdr-cls-3" d="M155.44,64.37q-.74,0-1.26-.31t-.75-.92-.04-1.49l.65-3.28h1.72l-.64,3.17q-.12.64.11,1,.23.35.84.35.64,0,1.07-.37.43-.37.58-1.15l.61-3h1.71l-1.18,5.92h-1.62l.33-1.68.24.51q-.42.65-1.05.95Q156.13,64.37,155.44,64.37Z"/>
+              <path class="hdr-cls-3" d="M160.45,64.29l1.18-5.92h1.63l-.34,1.69-.16-.49q.4-.71,1.04-1t1.53-.28l-.31,1.58q-.11-.01-.2-.02-.1-.01-.2,0-.75,0-1.23.37-.48.38-.65,1.21l-.57,2.86H160.45Z"/>
+              <path class="hdr-cls-3" d="M173.75,58.29q.75,0,1.27.31t.73.92.04,1.49l-.65,3.28h-1.72l.63-3.16q.14-.66-.09-1.01-.23-.35-.8-.35-.6,0-1,.35-.39.36-.55,1.13l-.61,3.04h-1.72l.64-3.16q.13-.66-.1-1.01-.23-.35-.8-.35-.6,0-.99.36-.4.36-.56,1.14l-.61,3.02h-1.71l1.18-5.92h1.62l-.3,1.51-.27-.34q.41-.64,1.01-.95.61-.3,1.3-.3.54,0,.99.19.44.2.71.59.28.39.33.97l-.66-.16q.43-.78,1.12-1.19Q172.87,58.29,173.75,58.29Z"/>
+              <path class="hdr-cls-3" d="M179.87,64.37q-.92,0-1.6-.33t-1.05-.92-.37-1.39q0-1,.44-1.77.45-.78,1.23-1.22.79-.45,1.81-.45.87,0,1.5.32.63.32.98.9.34.58.34,1.38,0,.23-.03.46-.02.23-.07.44h-4.89l.18-1h3.91l-.71.31q.09-.49-.06-.83-.14-.34-.45-.52-.32-.18-.77-.18-.56,0-.95.27-.39.27-.59.75-.2.47-.2,1.06,0,.68.38,1.02.37.34,1.15.34.45,0,.87-.15.41-.14.71-.41l.72,1.13q-.51.41-1.16.6Q180.55,64.37,179.87,64.37Z"/>
+              <path class="hdr-cls-3" d="M183.83,59.69l.27-1.32h4.1l-.26,1.32H183.83ZM186.04,64.37q-.63,0-1.09-.26t-.64-.74-.06-1.16l1.03-5.15h1.71l-1.03,5.13q-.06.39.08.61.14.21.52.21.18,0,.36-.05.18-.06.35-.15l.25,1.21q-.32.2-.71.27Q186.42,64.37,186.04,64.37Z"/>
+              <path class="hdr-cls-3" d="M195.92,64.29l.24-1.18.38-1.76.22-1.76.25-1.22h1.71l-1.17,5.92H195.92ZM194.75,62.96q.51,0,.89-.25t.62-.68.22-1.02-.35-.95-1-.36-.89.25-.62.68-.22,1.02.35.95T194.75,62.96ZM194.22,64.37q-.68,0-1.27-.31-.58-.31-.93-.9-.36-.59-.36-1.43,0-.75.25-1.38.25-.62.7-1.09.45-.46,1.04-.72.6-.25,1.29-.25.73,0,1.25.27.53.27.79.85.26.58.19,1.49-.06,1.05-.43,1.83-.37.79-1.01,1.21Q195.09,64.37,194.22,64.37Z"/>
+              <path class="hdr-cls-3" d="M199.13,64.29l1.17-5.92h1.63l-.33,1.69-.16-.49q.4-.71,1.04-1t1.52-.28l-.31,1.58q-.1-.01-.2-.02-.09-.01-.2,0-.75,0-1.23.37-.48.38-.64,1.21l-.58,2.86H199.13Z"/>
+              <path class="hdr-cls-3" d="M206.92,64.37q-.92,0-1.6-.33t-1.05-.92-.38-1.39q0-1,.45-1.77.44-.78,1.23-1.22.79-.45,1.81-.45.87,0,1.5.32.62.32.97.9.35.58.35,1.38,0,.23-.03.46-.03.23-.08.44h-4.88l.17-1h3.91l-.7.31q.08-.49-.06-.83-.14-.34-.46-.52-.32-.18-.77-.18-.55,0-.94.27-.39.27-.6.75-.2.47-.2,1.06,0,.68.38,1.02.38.34,1.16.34.45,0,.86-.15.42-.14.72-.41l.71,1.13q-.51.41-1.15.6Q207.59,64.37,206.92,64.37Z"/>
+              <path class="hdr-cls-3" d="M215.3,58.29q.76,0,1.29.31t.74.92.04,1.49l-.65,3.28h-1.72l.63-3.17q.13-.64-.1-1-.24-.35-.87-.35-.65,0-1.08.37-.43.37-.59,1.15l-.6,3h-1.72l1.18-5.92h1.63l-.34,1.68-.24-.51q.42-.65,1.06-.95Q214.59,58.29,215.3,58.29Z"/>
+              <path class="hdr-cls-3" d="M222.69,64.29l.24-1.18.38-1.76.22-1.76.25-1.22h1.71l-1.17,5.92H222.69ZM221.52,62.96q.51,0,.89-.25t.62-.68.22-1.02-.35-.95-1-.36-.89.25-.62.68-.22,1.02.35.95T221.52,62.96ZM220.99,64.37q-.68,0-1.27-.31-.58-.31-.93-.9-.36-.59-.36-1.43,0-.75.25-1.38.25-.62.7-1.09.45-.46,1.04-.72.6-.25,1.29-.25.73,0,1.25.27.53.27.79.85.26.58.19,1.49-.06,1.05-.43,1.83-.37.79-1.01,1.21Q221.86,64.37,220.99,64.37Z"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Subtítulo centralizado exatamente como no cardápio -->
+      <div class="text-white font-body text-xs sm:text-sm md:text-[15px] leading-relaxed font-normal max-w-xl">
+        <p>Reposição contínua e estações por horário.</p>
+        <p>Prepare-se para uma experiência de alta performance gastronômica.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- CONTEÚDO PRINCIPAL DO CARDÁPIO                            -->
+  <!-- ========================================================= -->
+  <main class="flex-grow w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8 pt-6 pb-14 space-y-9">
+
+    <!-- Botões Rápidos de Horário (apenas horários originais do cardápio) -->
+    <nav aria-label="Horários das estações" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 pt-1">
+      <button
+        type="button"
+        data-scroll-to="estacao-1"
+        class="time-nav-btn btn-shine ripple-trigger px-3.5 py-1.5 rounded-full text-xs font-heading font-bold bg-arenaOrange text-white shadow-sm hover:bg-arenaOrangeHover hover:-translate-y-0.5 active:scale-95 transition-all"
+      >
+        11h00 às 13h00
+      </button>
+      <button
+        type="button"
+        data-scroll-to="estacao-2"
+        class="time-nav-btn btn-shine ripple-trigger px-3.5 py-1.5 rounded-full text-xs font-heading font-bold bg-arenaNavy text-white shadow-sm hover:bg-arenaNavyHover hover:-translate-y-0.5 active:scale-95 transition-all"
+      >
+        13h00 às 16h00
+      </button>
+      <button
+        type="button"
+        data-scroll-to="estacao-4"
+        class="time-nav-btn btn-shine ripple-trigger px-3.5 py-1.5 rounded-full text-xs font-heading font-bold bg-arenaOrange text-white shadow-sm hover:bg-arenaOrangeHover hover:-translate-y-0.5 active:scale-95 transition-all"
+      >
+        17h00 às 18h00
+      </button>
+      <button
+        type="button"
+        data-scroll-to="estacao-5"
+        class="time-nav-btn btn-shine ripple-trigger px-3.5 py-1.5 rounded-full text-xs font-heading font-bold bg-arenaNavy text-white shadow-sm hover:bg-arenaNavyHover hover:-translate-y-0.5 active:scale-95 transition-all"
+      >
+        11h00 às 19h00
+      </button>
+    </nav>
+
+    <!-- ======================================================= -->
+    <!-- B. FAIXA DE REGRA E LEGENDA                             -->
+    <!-- ======================================================= -->
+    <section class="reveal-box pt-1 pb-2">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+
+        <!-- Lado Esquerdo: Regra da Arena -->
+        <div class="md:max-w-[58%]">
+          <h2 class="font-heading font-extrabold text-xs sm:text-[13px] tracking-wide text-arenaNavy uppercase mb-1">
+            REGRA DA ARENA: REPOSIÇÃO CONTÍNUA
+          </h2>
+          <p class="text-xs sm:text-[13.5px] leading-relaxed text-arenaNavy/90">
+            Sem limite por pessoa. Coma o quanto você quiser até o horário de cada etapa.
+          </p>
+        </div>
+
+        <!-- Divisória Vertical + Lado Direito: Legenda Interativa -->
+        <div class="md:border-l md:border-arenaNavy/40 md:pl-6 flex flex-col">
+          <span class="font-heading font-extrabold text-[11px] tracking-wider text-arenaNavy uppercase mb-2">
+            LEGENDA
+          </span>
+
+          <div class="flex flex-row flex-wrap md:flex-col gap-1.5 sm:gap-2">
+            <!-- Botão Filtro P -->
+            <button
+              type="button"
+              data-filter="P"
+              aria-pressed="false"
+              class="legend-btn ripple-trigger relative overflow-hidden inline-flex items-center gap-2.5 px-2.5 py-1 rounded-lg text-left cursor-pointer"
+            >
+              <span class="w-5 h-5 rounded-[4px] bg-badgeP text-white font-heading font-extrabold text-[11px] inline-flex items-center justify-center shadow-xs shrink-0">
+                P
+              </span>
+              <span class="text-xs sm:text-[13px] font-medium text-arenaNavy">Proteico</span>
+            </button>
+
+            <!-- Botão Filtro V -->
+            <button
+              type="button"
+              data-filter="V"
+              aria-pressed="false"
+              class="legend-btn ripple-trigger relative overflow-hidden inline-flex items-center gap-2.5 px-2.5 py-1 rounded-lg text-left cursor-pointer"
+            >
+              <span class="w-5 h-5 rounded-[4px] bg-badgeV text-white font-heading font-extrabold text-[11px] inline-flex items-center justify-center shadow-xs shrink-0">
+                V
+              </span>
+              <span class="text-xs sm:text-[13px] font-medium text-arenaNavy">Vegetariano</span>
+            </button>
+
+            <!-- Botão Filtro E -->
+            <button
+              type="button"
+              data-filter="E"
+              aria-pressed="false"
+              class="legend-btn ripple-trigger relative overflow-hidden inline-flex items-center gap-2.5 px-2.5 py-1 rounded-lg text-left cursor-pointer"
+            >
+              <span class="w-5 h-5 rounded-[4px] bg-badgeE text-white font-heading font-extrabold text-[11px] inline-flex items-center justify-center shadow-xs shrink-0">
+                E
+              </span>
+              <span class="text-xs sm:text-[13px] font-medium text-arenaNavy">Alto valor energético</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- C. LINHA 1 — ESTAÇÃO 1 (11h00 às 13h00)                 -->
+    <!-- ======================================================= -->
+    <section id="estacao-1" class="reveal-box scroll-mt-6 pt-3">
+      <div class="relative flex flex-col lg:flex-row items-stretch gap-6 lg:gap-0">
+
+        <!-- Coluna Esquerda da Estação 1 -->
+        <div class="station-orange connected-left-orange relative lg:w-[51%] rounded-[28px] px-6 sm:px-7 pt-9 pb-7 flex flex-col justify-between space-y-4">
+          <!-- Cabeçalho em pílula laranja -->
+          <button
+            type="button"
+            data-scroll-to="estacao-1"
+            class="btn-shine ripple-trigger absolute -top-4 left-0 sm:left-0 bg-arenaOrange hover:bg-arenaOrangeHover text-white rounded-xl px-4 py-1.5 inline-flex items-center gap-3 sm:gap-5 shadow-md transition-all active:scale-95 cursor-pointer z-10 max-w-full"
+          >
+            <span class="font-heading font-extrabold text-xs sm:text-sm">1</span>
+            <span class="font-heading font-extrabold text-[11px] sm:text-xs tracking-wide uppercase">ETAPA DE ENTRADAS</span>
+            <span class="font-heading font-bold text-[11px] sm:text-xs whitespace-nowrap">11h00 às 13h00</span>
+          </button>
+
+          <!-- Item 1: NUTS & CHIPS -->
+          <article class="dish-card" data-tags="V,E">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                NUTS &amp; CHIPS
+              </h3>
+              <span class="badge-tag bg-badgeV" data-badge="V">V</span>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Amêndoa defumada, nuts agridoce e chips de batata.
+            </p>
+          </article>
+
+          <!-- Item 2: PASTAS ARTESANAIS -->
+          <article class="dish-card" data-tags="V,E">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                PASTAS ARTESANAIS
+              </h3>
+              <span class="badge-tag bg-badgeV" data-badge="V">V</span>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Pesto, mostarda e mel, ricota com tomate seco e azeitonas pretas.
+            </p>
+          </article>
+
+          <!-- Item 3: MINI BRUSCHETAS -->
+          <article class="dish-card" data-tags="V,E">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                MINI BRUSCHETAS
+              </h3>
+              <span class="badge-tag bg-badgeV" data-badge="V">V</span>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Gorgonzola com pera, mel e nozes; caponata.
+            </p>
+          </article>
+
+          <!-- Item 4: FRUTAS FRESCAS -->
+          <article class="dish-card" data-tags="V,E">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                FRUTAS FRESCAS
+              </h3>
+              <span class="badge-tag bg-badgeV" data-badge="V">V</span>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Uva verde e bordô, melancia, melão, abacaxi, mini maçã e ameixa.
+            </p>
+          </article>
+        </div>
+
+        <!-- Coluna Direita da Estação 1 (Conectada no desktop) -->
+        <div class="station-orange connected-right-orange relative lg:w-[52%] rounded-[28px] px-6 sm:px-7 pt-7 lg:pt-9 pb-7 flex flex-col justify-between space-y-4">
+          <!-- Item 5: DADINHO DE TAPIOCA -->
+          <article class="dish-card" data-tags="V,E">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                DADINHO DE TAPIOCA
+              </h3>
+              <span class="badge-tag bg-badgeV" data-badge="V">V</span>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Porção de dadinhos de tapioca com queijo. Acompanha geleia de pimenta.
+            </p>
+          </article>
+
+          <!-- Item 6: ISCA DE PEIXE CROCANTE -->
+          <article class="dish-card" data-tags="P">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                ISCA DE PEIXE CROCANTE
+              </h3>
+              <span class="badge-tag bg-badgeP" data-badge="P">P</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Iscas de peixe branco empanadas na farinha Panko. Acompanha molho de pimenta com tamarindo.
+            </p>
+          </article>
+
+          <!-- Item 7: ALMÔNDEGAS FERNANDO CARIONI -->
+          <article class="dish-card" data-tags="P">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                ALMÔNDEGAS FERNANDO CARIONI
+              </h3>
+              <span class="badge-tag bg-badgeP" data-badge="P">P</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Da boemia da Praça Pereira Oliveira à nossa mesa. Uma releitura em homenagem a Fernando, pai da Lili, sócia do Tanoa, e voz do nosso ritual do pôr do Sol. Acompanha molho tártaro da casa.
+            </p>
+          </article>
+
+          <!-- Item 8: PÃES & QUEIJOS -->
+          <article class="dish-card" data-tags="V,E">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                PÃES &amp; QUEIJOS
+              </h3>
+              <span class="badge-tag bg-badgeV" data-badge="V">V</span>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Torta de legumes, pães, tábua de frios, salada caprese e brie com geleia de damasco e frutas vermelhas.
+            </p>
+          </article>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- D. LINHA 2 — ESTAÇÕES 2 E 3 CONECTADAS (13h00 às 16h00) -->
+    <!-- ======================================================= -->
+    <section class="reveal-box pt-3">
+      <div class="relative flex flex-col lg:flex-row items-stretch gap-8 lg:gap-0">
+
+        <!-- Caixa Esquerda — Estação 2 (~63%) -->
+        <div id="estacao-2" class="station-navy connected-left-navy scroll-mt-6 relative lg:w-[63%] rounded-[28px] px-6 sm:px-7 pt-9 pb-7 flex flex-col justify-between space-y-4">
+          <!-- Cabeçalho em pílula azul-marinho -->
+          <button
+            type="button"
+            data-scroll-to="estacao-2"
+            class="btn-shine ripple-trigger absolute -top-4 left-0 bg-arenaNavy hover:bg-arenaNavyHover text-white rounded-xl px-4 py-1.5 inline-flex flex-wrap items-center gap-2.5 sm:gap-4 shadow-md transition-all active:scale-95 cursor-pointer z-10 max-w-full"
+          >
+            <span class="font-heading font-extrabold text-xs sm:text-sm">2</span>
+            <span class="font-heading font-extrabold text-[10.5px] sm:text-xs tracking-wide uppercase">SALADA E PRATOS PRINCIPAIS</span>
+            <span class="font-heading font-bold text-[10.5px] sm:text-xs whitespace-nowrap">13h00 às 16h00</span>
+          </button>
+
+          <!-- Item 1: SALADA TANOA ESPECIAL -->
+          <article class="dish-card" data-tags="V,E">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                SALADA TANOA ESPECIAL
+              </h3>
+              <span class="badge-tag bg-badgeV" data-badge="V">V</span>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Mix de folhas verdes, maionese de abacate, tomate cereja, finalizado com queijo parmesão, azeite trufado, sorvete de manjericão e amêndoas laminadas.
+            </p>
+          </article>
+
+          <!-- Item 2: RISOTO DE CAMARÃO COM BACON -->
+          <article class="dish-card" data-tags="E">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                RISOTO DE CAMARÃO COM BACON
+              </h3>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Risoto de camarão com bacon e alho-poró, finalizado com farofa de alcaparras e amêndoas laminadas.
+            </p>
+          </article>
+
+          <!-- Item 3: RISOTO DE COGUMELOS -->
+          <article class="dish-card" data-tags="V,E">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                RISOTO DE COGUMELOS
+              </h3>
+              <span class="badge-tag bg-badgeV" data-badge="V">V</span>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Risoto de mix de cogumelos e tomate cereja, finalizado com farofa de alcaparras e castanhas de caju.
+            </p>
+          </article>
+
+          <!-- Item 4: FETTUCCINE COM FILET MIGNON (Ordem exata: E depois P) -->
+          <article class="dish-card" data-tags="E,P">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase">
+                FETTUCCINE COM FILET MIGNON
+              </h3>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+              <span class="badge-tag bg-badgeP" data-badge="P">P</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Massa fettuccine com creme de queijo parmesão e cubos de Filet Mignon, finalizado com brotos.
+            </p>
+          </article>
+        </div>
+
+        <!-- Caixa Direita — Estação 3 (~40% com sobreposição conectada) -->
+        <div id="estacao-3" class="station-navy connected-right-navy scroll-mt-6 relative lg:w-[40%] rounded-[28px] px-6 sm:px-7 pt-9 pb-7 flex flex-col justify-start">
+          <!-- Cabeçalho em pílula azul-marinho -->
+          <button
+            type="button"
+            data-scroll-to="estacao-3"
+            class="btn-shine ripple-trigger absolute -top-4 left-0 lg:left-7 bg-arenaNavy hover:bg-arenaNavyHover text-white rounded-xl px-4 py-1.5 inline-flex items-center gap-3 shadow-md transition-all active:scale-95 cursor-pointer z-10 max-w-full"
+          >
+            <span class="font-heading font-extrabold text-xs sm:text-sm">3</span>
+            <span class="font-heading font-extrabold text-[11px] sm:text-xs tracking-wide uppercase">SOBREMESA</span>
+            <span class="font-heading font-bold text-[11px] sm:text-xs whitespace-nowrap">13h00 às 16h00</span>
+          </button>
+
+          <!-- Item 1: TORTA DE BOLACHA GELADA -->
+          <article class="dish-card mt-1" data-tags="E">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase leading-snug">
+                TORTA DE BOLACHA GELADA
+              </h3>
+              <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+            </div>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+              Torta recheada com creme de caramelo. Finalizada com ganache, avelã e nibs de cacau.
+            </p>
+          </article>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- E. LINHA 3 — ESTAÇÃO 4 (17h00 às 18h00)                 -->
+    <!-- ======================================================= -->
+    <section id="estacao-4" class="reveal-box scroll-mt-6 pt-3">
+      <div class="station-orange relative w-full lg:w-[50%] rounded-[24px] px-6 sm:px-7 pt-9 pb-6 space-y-3.5">
+        <!-- Cabeçalho em pílula laranja -->
+        <button
+          type="button"
+          data-scroll-to="estacao-4"
+          class="btn-shine ripple-trigger absolute -top-4 left-0 bg-arenaOrange hover:bg-arenaOrangeHover text-white rounded-xl px-4 py-1.5 inline-flex items-center gap-3 sm:gap-5 shadow-md transition-all active:scale-95 cursor-pointer z-10 max-w-full"
+        >
+          <span class="font-heading font-extrabold text-xs sm:text-sm">4</span>
+          <span class="font-heading font-extrabold text-[11px] sm:text-xs tracking-wide uppercase">ENCERRAMENTO</span>
+          <span class="font-heading font-bold text-[11px] sm:text-xs whitespace-nowrap">17h00 às 18h00</span>
+        </button>
+
+        <!-- Item 1: Mini-Hambúrguer Artesanal -->
+        <article class="dish-card" data-tags="E">
+          <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+            <h3 class="font-heading font-bold text-xs sm:text-[13.5px] text-arenaNavy">
+              Mini-Hambúrguer Artesanal
+            </h3>
+            <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+          </div>
+          <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+            Blend bovino, cheddar e brioche.
+          </p>
+        </article>
+
+        <!-- Item 2: Batata Frita Dourada -->
+        <article class="dish-card" data-tags="V,E">
+          <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+            <h3 class="font-heading font-bold text-xs sm:text-[13.5px] text-arenaNavy">
+              Batata Frita Dourada
+            </h3>
+            <span class="badge-tag bg-badgeV" data-badge="V">V</span>
+            <span class="badge-tag bg-badgeE" data-badge="E">E</span>
+          </div>
+          <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+            Porção de batata frita. Servida com aioli da casa.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- F. LINHA 4 — ESTAÇÃO 5 (CIRCUITO OPEN BAR 11h00 às 19h00)-->
+    <!-- ======================================================= -->
+    <section id="estacao-5" class="reveal-box scroll-mt-6 pt-4">
+      <div class="station-navy relative w-full rounded-[26px] px-6 sm:px-8 pt-9 pb-7">
+
+        <!-- Cabeçalho em pílula azul-marinho -->
+        <button
+          type="button"
+          data-scroll-to="estacao-5"
+          class="btn-shine ripple-trigger absolute -top-4 left-0 bg-arenaNavy hover:bg-arenaNavyHover text-white rounded-xl px-4 py-1.5 inline-flex items-center gap-3 sm:gap-5 shadow-md transition-all active:scale-95 cursor-pointer z-10 max-w-full"
+        >
+          <span class="font-heading font-extrabold text-xs sm:text-sm">5</span>
+          <span class="font-heading font-extrabold text-[11px] sm:text-xs tracking-wide uppercase">CIRCUITO OPEN BAR</span>
+          <span class="font-heading font-bold text-[11px] sm:text-xs whitespace-nowrap">11h00 às 19h00</span>
+        </button>
+
+        <!-- Asterisco geométrico azul-marinho sobre a borda superior direita (igual ao original) -->
+        <div class="absolute -top-5 right-7 sm:right-11 bg-arenaCream px-1.5 z-10" aria-hidden="true">
+          <svg class="asterisk-icon w-8 h-8 sm:w-9 sm:h-9 text-arenaNavy" viewBox="0 0 40 40" fill="none">
+            <line x1="20" y1="3" x2="20" y2="37" stroke="currentColor" stroke-width="6.5" stroke-linecap="butt" />
+            <line x1="5.3" y1="11.5" x2="34.7" y2="28.5" stroke="currentColor" stroke-width="6.5" stroke-linecap="butt" />
+            <line x1="34.7" y1="11.5" x2="5.3" y2="28.5" stroke="currentColor" stroke-width="6.5" stroke-linecap="butt" />
+          </svg>
+        </div>
+
+        <!-- Grid de 3 colunas x 2 linhas no desktop (1 coluna no mobile) com divisórias sutis -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-arenaNavy/15">
+
+          <!-- Coluna 1 -->
+          <div class="flex flex-col justify-between space-y-4 md:pr-6">
+            <article class="dish-card" data-tags="">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase mb-0.5">
+                CHOPP KAIRÓS
+              </h3>
+              <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+                Chopp artesanal.
+              </p>
+            </article>
+
+            <article class="dish-card" data-tags="">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase mb-0.5">
+                CORONA &amp; STELLA
+              </h3>
+              <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+                Cervejas Long Neck.
+              </p>
+            </article>
+          </div>
+
+          <!-- Coluna 2 -->
+          <div class="flex flex-col justify-between space-y-4 md:px-6 pt-4 md:pt-0 border-t md:border-t-0 border-arenaNavy/15">
+            <article class="dish-card" data-tags="">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase mb-0.5">
+                MOSCOW MULE
+              </h3>
+              <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+                Vodka, gengibre e espuma cítrica.
+              </p>
+            </article>
+
+            <article class="dish-card" data-tags="">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase mb-0.5">
+                GIN-TÔNICA
+              </h3>
+              <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+                Gin, zimbro, rodelas cítricas e tônica.
+              </p>
+            </article>
+          </div>
+
+          <!-- Coluna 3 -->
+          <div class="flex flex-col justify-between space-y-4 md:pl-6 pt-4 md:pt-0 border-t md:border-t-0 border-arenaNavy/15">
+            <article class="dish-card" data-tags="">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase mb-0.5">
+                CAIPIRINHAS
+              </h3>
+              <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+                Cachaça nobre ou vodka com frutas frescas.
+              </p>
+            </article>
+
+            <article class="dish-card" data-tags="">
+              <h3 class="font-heading font-extrabold text-xs sm:text-[13.5px] text-arenaNavy uppercase mb-0.5">
+                HIDRATAÇÃO
+              </h3>
+              <p class="text-xs sm:text-[13px] leading-relaxed text-arenaNavy/90">
+                Água com e sem gás, refrigerantes (convencional e zero) e sucos naturais.
+              </p>
+            </article>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- G. RODAPÉ (Fundo #101A26 com filete superior #E5711D)     -->
+  <!-- ========================================================= -->
+  <footer class="w-full bg-arenaNavy border-t-[6px] border-arenaOrange py-7 px-4">
+    <div class="max-w-4xl mx-auto flex items-center justify-center">
+
+      <!-- Logos do rodapé (15 anos + Scire Empreendimentos) em SVG oficial embutido -->
+      <div class="transition-transform duration-300 hover:scale-105">
+        <svg id="Logos_Footer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 153.52 36.73" class="h-12 sm:h-14 md:h-16 w-auto" role="img" aria-label="15 anos Scire Empreendimentos">
+          <defs>
+            <style>
+              .ftr-cls-1 {
+                fill: #ea771c;
+              }
+              .ftr-cls-2 {
+                fill: #fff;
+              }
+              .ftr-cls-3 {
+                fill: #e57420;
+              }
+            </style>
+          </defs>
+          <g>
+            <g>
+              <g>
+                <path class="ftr-cls-3" d="M88.59,33.08h1.88c-.05-.49-.42-.84-.94-.84S88.65,32.58,88.59,33.08M90.97,33.47h-2.38c.07.51.48.85,1.06.85.35,0,.64-.11.85-.35l.3.34c-.27.31-.67.48-1.16.48-.95,0-1.58-.63-1.58-1.5s.63-1.5,1.47-1.5,1.45.61,1.45,1.51C90.98,33.35,90.98,33.42,90.97,33.47"/>
+                <path class="ftr-cls-3" d="M96.6,33.07v1.69h-.54v-1.63c0-.58-.27-.86-.76-.86-.53,0-.88.34-.88.97v1.52h-.53v-1.63c0-.58-.27-.86-.76-.86-.53,0-.88.34-.88.97v1.52h-.53v-2.94h.51v.44c.21-.3.57-.47,1.01-.47s.83.18,1.02.55c.22-.34.63-.55,1.13-.55C96.11,31.79,96.6,32.2,96.6,33.07"/>
+                <path class="ftr-cls-3" d="M100.08,33.29c0-.62-.43-1.03-.99-1.03s-.99.41-.99,1.03.43,1.03.99,1.03S100.08,33.91,100.08,33.29M100.62,33.29c0,.9-.63,1.5-1.49,1.5-.41,0-.78-.16-1.02-.48v1.52h-.53v-4.01h.51v.47c.23-.33.61-.5,1.04-.5C99.99,31.79,100.62,32.39,100.62,33.29"/>
+                <path class="ftr-cls-3" d="M102.93,31.79v.52s-.08,0-.12,0c-.57,0-.93.34-.93.98v1.47h-.53v-2.94h.51v.49C102.05,31.97,102.42,31.79,102.93,31.79"/>
+                <path class="ftr-cls-3" d="M103.82,33.08h1.88c-.05-.49-.43-.84-.94-.84S103.87,32.58,103.82,33.08M106.2,33.47h-2.38c.06.51.48.85,1.06.85.34,0,.63-.11.85-.35l.29.34c-.26.31-.67.48-1.16.48-.94,0-1.57-.63-1.57-1.5s.62-1.5,1.47-1.5,1.45.61,1.45,1.51C106.21,33.35,106.21,33.42,106.2,33.47"/>
+                <path class="ftr-cls-3" d="M107.21,33.08h1.88c-.05-.49-.43-.84-.94-.84S107.26,32.58,107.21,33.08M109.59,33.47h-2.38c.06.51.48.85,1.06.85.34,0,.63-.11.85-.35l.29.34c-.26.31-.67.48-1.16.48-.94,0-1.57-.63-1.57-1.5s.62-1.5,1.47-1.5,1.45.61,1.45,1.51C109.6,33.35,109.6,33.42,109.59,33.47"/>
+                <path class="ftr-cls-3" d="M113.12,33.07v1.69h-.53v-1.63c0-.58-.29-.86-.79-.86-.57,0-.93.34-.93.97v1.52h-.53v-2.94h.51v.44c.21-.3.59-.47,1.05-.47C112.62,31.79,113.12,32.2,113.12,33.07"/>
+                <path class="ftr-cls-3" d="M116.37,33.29c0-.63-.43-1.03-.99-1.03s-.99.4-.99,1.03.43,1.03.99,1.03S116.37,33.91,116.37,33.29M116.9,30.65v4.11h-.51v-.47c-.24.33-.62.5-1.05.5-.86,0-1.49-.6-1.49-1.5s.63-1.5,1.49-1.5c.41,0,.78.16,1.02.47v-1.61H116.9Z"/>
+                <path class="ftr-cls-3" d="M117.9,31.82h.54v2.94h-.54V31.82ZM117.81,30.91c0-.19.15-.35.36-.35s.36.15.36.34c0,.2-.15.36-.36.36S117.81,31.11,117.81,30.91"/>
+                <path class="ftr-cls-3" d="M124.32,33.07v1.69h-.53v-1.63c0-.58-.28-.86-.76-.86-.53,0-.88.34-.88.97v1.52h-.53v-1.63c0-.58-.28-.86-.76-.86-.53,0-.88.34-.88.97v1.52h-.53v-2.94h.51v.44c.21-.3.57-.47,1.01-.47s.83.18,1.02.55c.22-.34.63-.55,1.13-.55C123.84,31.79,124.32,32.2,124.32,33.07"/>
+                <path class="ftr-cls-3" d="M125.58,33.08h1.88c-.05-.49-.42-.84-.94-.84S125.64,32.58,125.58,33.08M127.96,33.47h-2.38c.07.51.48.85,1.06.85.35,0,.64-.11.85-.35l.29.34c-.26.31-.67.48-1.15.48-.95,0-1.58-.63-1.58-1.5s.62-1.5,1.47-1.5,1.45.61,1.45,1.51C127.97,33.35,127.97,33.42,127.96,33.47"/>
+                <path class="ftr-cls-3" d="M131.5,33.07v1.69h-.54v-1.63c0-.58-.28-.86-.79-.86-.56,0-.93.34-.93.97v1.52h-.53v-2.94h.51v.44c.22-.3.59-.47,1.06-.47C130.99,31.79,131.5,32.2,131.5,33.07"/>
+                <path class="ftr-cls-3" d="M134.13,34.58c-.16.14-.4.21-.64.21-.59,0-.93-.33-.93-.92v-1.61h-.5v-.44h.5v-.64h.53v.64h.84v.44h-.84v1.59c0,.31.17.49.46.49.16,0,.31-.05.42-.14L134.13,34.58Z"/>
+                <path class="ftr-cls-3" d="M136.92,33.29c0-.63-.42-1.03-.99-1.03s-.99.4-.99,1.03.43,1.03.99,1.03S136.92,33.91,136.92,33.29M134.4,33.29c0-.88.65-1.5,1.53-1.5s1.53.62,1.53,1.5-.65,1.5-1.53,1.5S134.4,34.16,134.4,33.29"/>
+                <path class="ftr-cls-3" d="M137.82,34.45l.22-.43c.25.18.65.31,1.03.31.5,0,.7-.15.7-.4,0-.66-1.85-.09-1.85-1.26,0-.52.47-.88,1.22-.88.38,0,.81.1,1.07.27l-.23.42c-.26-.17-.56-.23-.85-.23-.46,0-.69.17-.69.4,0,.69,1.86.13,1.86,1.27,0,.53-.48.87-1.27.87C138.55,34.79,138.07,34.64,137.82,34.45"/>
+                <path class="ftr-cls-2" d="M84.07,11.7c-.03-1.09-.82-1.44-1.74-1.44s-1.64.55-1.64,1.27c0,1.03.92,1.54,3.55,2.22,4.52,1.2,5.99,3.01,5.99,5.79,0,3.96-3.42,6.46-7.73,6.46s-7.32-2.43-7.73-6.29h5.64c.17,1.19,1.03,1.74,2.16,1.74.99,0,1.98-.58,1.98-1.47,0-1.06-.65-1.61-3.49-2.5-4.79-1.47-6.05-3.35-6.05-5.57,0-3.77,3.52-6.2,7.35-6.2,4.11,0,7.02,2.26,7.29,5.99H84.07Z"/>
+                <path class="ftr-cls-2" d="M105.8,13.69c-.82-1.78-2.29-2.67-4.24-2.67-2.6,0-4.38,2.15-4.38,4.82s1.88,4.83,4.51,4.83c1.92,0,3.25-.89,4.11-2.54h5.78c-1.13,4.76-5.2,7.84-10.06,7.84-5.61,0-10.06-4.55-10.06-10.16s4.49-10.1,9.96-10.1c4.99,0,9.07,3.15,10.13,7.98H105.8Z"/>
+                <path class="ftr-cls-2" d="M123.07,25.35V6.36h5.34v2.02h.07c.99-2.02,2.57-2.67,4.76-2.67v5.72c-3.39.03-4.49,1.3-4.49,3.45v10.47H123.07Z"/>
+                <path class="ftr-cls-2" d="M147.84,13.75c-.44-1.95-2.15-3.25-4.34-3.25-2.05,0-3.83,1.24-4.28,3.25H147.84ZM139.15,17.59c.31,2.15,2.13,3.59,4.45,3.59,1.54,0,2.53-.58,3.46-1.78h5.81c-1.81,4.14-5.27,6.57-9.27,6.57-5.47,0-10.06-4.42-10.06-10.06s4.38-10.2,9.96-10.2,10.02,4.49,10.02,10.37c0,.55-.03.99-.13,1.51H139.15Z"/>
+                <polygon class="ftr-cls-2" points="114.01 9.54 114.01 25.35 119.69 25.35 119.69 6.42 114.01 9.54"/>
+                <polygon class="ftr-cls-3" points="121.36 1.62 121.36 .37 115.68 .37 115.68 4.68 115.79 4.68 121.36 1.62"/>
+              </g>
+              <g>
+                <g>
+                  <path class="ftr-cls-1" d="M11.15.12L0,6.27v6.02l8.78-4.84v29.28s5.23,0,5.23,0V0h-2.67C11.29.06,11.23.08,11.15.12Z"/>
+                  <path class="ftr-cls-1" d="M27.73,12.99q-.71,0-1.41.08c-1.91.23-3.69.91-5.22,1.94,0,0,0,0,0,0v-7.56s0,0,0,0l5.22,2.88,3.56,1.96v-6.02L21.1,1.43,18.72.12c-.08-.04-.13-.06-.18-.12h-2.67v19.79l5.23-.04h2.41c.8-.67,1.76-1.15,2.81-1.37.46-.1.93-.15,1.41-.15,1.61,0,3.09.57,4.23,1.52,1.47,1.21,2.41,3.05,2.41,5.11,0,2.58-1.48,4.83-3.64,5.92-.54.27-1.51.47-2.2.59-.47.08-.94.12-1.41.12h-11.25s-.02,5.24-.02,5.24h11.39q.56,0,1.12-.05c.67-.06,1.75-.17,2.37-.33,1.4-.37,2.69-.98,3.84-1.79,3.05-2.15,5.03-5.69,5.03-9.7C39.6,18.3,34.29,12.99,27.73,12.99Z"/>
+                </g>
+                <path class="ftr-cls-2" d="M41.61,23.03q-.03-.16-.11-.29t-.19-.26-.24-.23-.28-.21-.27-.22-.26-.23-.21-.29q.22-.22.45-.44.24-.23.56-.54.21-.2.38-.44.17-.23.2-.38.09-.45-.29-.37-.13.03-.3.15-.18.12-.37.29-.19.18-.39.39-.2.22-.37.44s-.03.04-.05.06c-.01.01-.04.02-.05.03q-.24.13-.47.22-.23.09-.47.15-.23.07-.51.13-.28.06-.61.06-.33,0-.62-.03-.29-.02-.49-.07-.21-.05-.25-.09-.12-.14-.21-.26-.09-.11-.19-.18-.1-.07-.21-.09-.12-.02-.3.01-.22.05-.48.2-.26.14-.53.35-.26.2-.52.44-.25.24-.46.48c-.24.27-.46.53-.67.79-.08.08-.16.17-.25.26q-.18.21-.37.42-.2.22-.35.37-.4.38-.76.72-.37.33-.7.58-.33.26-.61.43-.29.16-.53.21-.31.07-.45-.05-.14-.11-.18-.34-.03-.22,0-.52.03-.3.06-.6.04-.36.04-.65,0-.29-.08-.49-.07-.19-.23-.28-.17-.08-.46-.02-.28.06-.52.19-.25.14-.48.34-.23.2-.46.45-.24.25-.48.53-.32.39-.6.7-.27.32-.51.59-.45.52-.61.57,0-.1.01-.2.03-.14.09-.33.07-.19.14-.38.08-.2.16-.39.08-.19.14-.35.08-.19.16-.34.07-.15.14-.28.06-.13.11-.25.04-.12.07-.26.05-.21,0-.32-.04-.11-.13-.09s-.1.02-.15.04q-.07.02-.14.06s-.09.07-.14.12q-.08.08-.16.2c-.1.17-.2.34-.29.53,0,0,0,0,0,0q-.62.62-1.22,1.24-.6.62-1.24,1.16-.28.25-.49.39-.22.15-.41.19-.15.03-.24-.1-.08-.13-.11-.34-.03-.22-.01-.47.01-.24.06-.44.06-.31.15-.55.1-.25.2-.45.09-.19.17-.35.07-.15.1-.26s0-.07-.04-.11t-.11-.09s-.08-.07-.12-.1q-.06-.04-.08-.09s-.03-.09-.04-.13q-.03-.07-.06-.12s-.06-.06-.1-.08q-.06-.02-.16,0-.51.1-1.03.4-.53.3-1.05.81-.46.44-.91,1.01-.46.58-.84,1.17-.39.6-.66,1.17-.27.56-.36.97-.05.25,0,.42.05.18.18.28.12.1.3.13.19.03.4-.02.09-.02.31-.16.23-.15.5-.37.27-.21.55-.46.28-.25.49-.48s.1-.11.17-.2q.11-.13.25-.28.13-.16.28-.32.14-.17.26-.3.12-.14.21-.22.08-.09.11-.1s.04.02.04.06q.02.05.02.14,0,.09,0,.19,0,.1.02.18.02.15.08.27.06.13.16.21.1.08.22.12.12.04.26.01.32-.07.77-.36.45-.28.93-.74.47-.43.93-.9c.22-.22.43-.46.65-.7,0,0-.01.02-.02.03q-.1.31-.19.59-.19.61-.25.9-.23,1.11.24,1.12.15-.08.37-.28.23-.2.47-.45.24-.25.48-.53.24-.27.42-.49.36-.46.64-.79.27-.34.48-.57.2-.23.35-.38.15-.15.26-.24.12-.08.22-.13.1-.04.21-.06.13-.03.2.05s.07.12.08.23q.03.15.02.39,0,.24-.02.54-.01.24,0,.48,0,.25.03.46.04.21.11.37.07.17.19.25.24.17.71.08.24-.05.45-.14.21-.09.41-.22.2-.12.41-.27.2-.16.43-.33.29-.22.6-.49c.14-.13.28-.26.42-.4-.07.18-.12.37-.16.55q-.04.19.01.39.05.21.17.38.12.16.3.26.18.09.4.05.31-.07.62-.17.32-.1.62-.23.3-.13.58-.31.29-.17.54-.38.44-.36.88-.86.43-.5.75-1.04.33-.54.42-.98.05-.24.05-.41,0-.17-.09-.34.35.17.76.19.4.01.83-.07.53-.11.91-.29c.09-.04.17-.07.24-.11-.04.1-.07.19-.09.28q-.06.28.03.48.1.2.27.36.17.15.38.28.2.13.38.27.17.13.27.29.11.16.06.38-.03.17-.17.41-.14.24-.4.46-.09.08-.19.15-.1.06-.19.11-.09.05-.17.08-.07.03-.11.04s-.05.01-.09.02q-.05.01-.11.03s-.06.02-.1.03c-.03,0-.05.02-.06.02q-.16.11-.26.24-.1.12-.14.33-.05.22.01.32.07.11.35.05.2-.04.45-.17.26-.13.53-.33.27-.2.53-.45.26-.24.48-.52.22-.27.38-.56.15-.29.21-.57Q41.64,23.19,41.61,23.03ZM20.3,24.23q-.03.1-.08.22-.04.12-.09.24-.04.12-.08.2-.11.29-.35.66-.24.36-.54.76-.31.39-.65.77-.33.38-.65.69-.31.3-.56.5-.26.2-.4.23-.13.03-.24-.04-.11-.06-.07-.23.06-.29.18-.56.13-.28.28-.53.15-.25.3-.47.16-.21.28-.39.43-.6.8-1.03.36-.43.67-.72.32-.3.57-.46.26-.16.47-.22h.01s.07,0,.1.01t.06.08s.03.06.03.09c0,.03,0,.05,0,.06T20.3,24.23ZM35.87,22.54s-.02.08-.04.15-.04.14-.08.23q-.04.12-.11.25-.06.13-.14.23-.11.14-.23.29-.12.15-.25.3-.13.15-.27.28-.13.13-.26.24-.26.23-.46.37-.19.15-.38.25-.18.1-.39.16-.2.07-.49.13-.1.02-.19-.02-.09-.05-.15-.13-.06-.08-.09-.17-.03-.09-.01-.17.02-.11.06-.26.05-.15.11-.31.06-.15.12-.29.07-.15.14-.26.17-.26.33-.48.15-.22.31-.42.17-.2.35-.4.17-.21.39-.46.1-.13.21-.24.11-.12.2-.21.1-.08.19-.14.09-.06.15-.07.09-.02.24.05.14.08.38.13.17-.06.26.03.09.08.13.24.03.16.02.35Q35.91,22.39,35.87,22.54Z"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Botão Flutuante Voltar ao Topo -->
+  <button
+    id="backToTopBtn"
+    type="button"
+    aria-label="Voltar ao topo"
+    class="fixed bottom-5 right-5 z-50 w-11 h-11 rounded-full bg-arenaOrange hover:bg-arenaOrangeHover text-white shadow-lg flex items-center justify-center cursor-pointer"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <!-- ========================================================= -->
+  <!-- SCRIPTS DE INTERATIVIDADE E ANIMAÇÕES                     -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Scroll Reveal (IntersectionObserver) com efeito suave nas seções
+      const revealElements = document.querySelectorAll('.reveal-box');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+        );
+
+        revealElements.forEach((el, index) => {
+          el.style.transitionDelay = `${Math.min(index * 70, 280)}ms`;
+          observer.observe(el);
+        });
+      } else {
+        revealElements.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 2. Filtro Dinâmico de Destaque da LEGENDA (P, V, E) e clique nos próprios badges
+      let activeFilter = null;
+      const legendButtons = document.querySelectorAll('.legend-btn');
+      const dishCards = document.querySelectorAll('.dish-card');
+      const badgeTags = document.querySelectorAll('.badge-tag');
+
+      function applyFilter(tag) {
+        // Alterna se clicar no mesmo filtro ativo
+        if (activeFilter === tag) {
+          activeFilter = null;
+        } else {
+          activeFilter = tag;
+        }
+
+        // Atualiza estado visual dos botões da legenda
+        legendButtons.forEach((btn) => {
+          const btnTag = btn.getAttribute('data-filter');
+          btn.classList.remove('active-P', 'active-V', 'active-E');
+          if (activeFilter === btnTag) {
+            btn.classList.add(`active-${btnTag}`);
+            btn.setAttribute('aria-pressed', 'true');
+          } else {
+            btn.setAttribute('aria-pressed', 'false');
+          }
+        });
+
+        // Aplica ou limpa os destaques nos pratos (sem ocultar nenhuma informação)
+        if (!activeFilter) {
+          document.body.classList.remove('filtering-active');
+          dishCards.forEach((card) => {
+            card.classList.remove(
+              'is-dimmed',
+              'is-highlighted-P',
+              'is-highlighted-V',
+              'is-highlighted-E'
+            );
+          });
+          return;
+        }
+
+        document.body.classList.add('filtering-active');
+        dishCards.forEach((card) => {
+          card.classList.remove(
+            'is-dimmed',
+            'is-highlighted-P',
+            'is-highlighted-V',
+            'is-highlighted-E'
+          );
+          const rawTags = card.getAttribute('data-tags') || '';
+          const tagsList = rawTags.split(',').map((t) => t.trim()).filter(Boolean);
+
+          if (tagsList.includes(activeFilter)) {
+            card.classList.add(`is-highlighted-${activeFilter}`);
+          } else {
+            card.classList.add('is-dimmed');
+          }
+        });
+      }
+
+      legendButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.getAttribute('data-filter');
+          applyFilter(tag);
+        });
+      });
+
+      badgeTags.forEach((badge) => {
+        badge.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const tag = badge.getAttribute('data-badge');
+          if (tag) applyFilter(tag);
+        });
+      });
+
+      // 3. Navegação rápida por horário e cabeçalhos-pílula com animação de pulso na caixa de destino
+      const scrollTriggers = document.querySelectorAll('[data-scroll-to]');
+      scrollTriggers.forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const targetId = trigger.getAttribute('data-scroll-to');
+          const targetEl = document.getElementById(targetId);
+          if (!targetEl) return;
+
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+          // Seleciona as caixas da estação para aplicar o pulso luminoso
+          const boxesToPulse = targetEl.classList.contains('station-orange') || targetEl.classList.contains('station-navy')
+            ? [targetEl]
+            : targetEl.querySelectorAll('.station-orange, .station-navy');
+
+          boxesToPulse.forEach((box) => {
+            const isOrange = box.classList.contains('station-orange');
+            const pulseClass = isOrange ? 'focus-pulse-orange' : 'focus-pulse-navy';
+            box.classList.remove('focus-pulse-orange', 'focus-pulse-navy');
+            // Força reflow para reiniciar animação
+            void box.offsetWidth;
+            box.classList.add(pulseClass);
+            setTimeout(() => {
+              box.classList.remove(pulseClass);
+            }, 2600);
+          });
+        });
+      });
+
+      // 4. Efeito Ripple nos botões interativos
+      const rippleTriggers = document.querySelectorAll('.ripple-trigger');
+      rippleTriggers.forEach((btn) => {
+        btn.addEventListener('click', function (e) {
+          const rect = btn.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          const size = Math.max(rect.width, rect.height);
+          ripple.style.width = ripple.style.height = `${size}px`;
+          ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+          ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+          ripple.className = 'ripple-effect';
+          btn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 600);
+        });
+      });
+
+      // 5. Botão Flutuante Voltar ao Topo
+      const backToTopBtn = document.getElementById('backToTopBtn');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 280) {
+          backToTopBtn.classList.add('show');
+        } else {
+          backToTopBtn.classList.remove('show');
+        }
+      }, { passive: true });
+
+      backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+</body>
+</html>
